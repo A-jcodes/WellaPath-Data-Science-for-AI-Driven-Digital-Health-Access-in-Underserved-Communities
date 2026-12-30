@@ -4,11 +4,11 @@
 
 **Project Summary**
 
-This project simulates a real-world health-tech deployment scenario where insufficient medical data required the creation of a structured synthetic dataset to enable machine learning–based disease classification.
+This project is an early stage prototype. Insufficient medical data required the creation of a structured synthetic dataset to enable machine learning–based disease classification.
 
 I worked within the Data Science team supporting the development of an AI-assisted symptom triage system for WellaPath, a digital health platform serving underserved populations in Nigeria.
 
-The objective was to classify patient symptom profiles into 7 common diseases using supervised ML models and determine the most reliable algorithm for downstream deployment.
+The objective was to classify patient symptom profiles into 7 common diseases using supervised ML models and compare which algorithms handled them best.
 
 **Link**: https://wellapath.org/?fbclid=PAdGRleANObFBleHRuA2FlbQIxMQABp-m21CedaMOhiGMr-ESSFtHAaar9upTO22khbRkPQ-9FLpqtVM8rIlpKpMju_aem_EVfWsgLsmwh_mtZ83BRCng
 
@@ -68,21 +68,42 @@ Confusion matrix visualization used in the analysis:
 Accuracy was critical because:
 
 1. Misclassification in healthcare = wrong triage recommendations
-2. High accuracy ensures reliable early guidance before referral
-3. Demonstrates model robustness even on synthetic but noisy data
-4. Helps select models safe enough for real-world digital health support
+2. It gives a first way to compare models on the same synthetic data
+3. It does not show that a model is safe for real patients (see "What this prototype taught us" below)
 
 Why Logistic Regression and Random Forest stood out:
 
 1. Logistic Regression → transparent decision logic (important for health trust)
 2. Random Forest → reduced noise impact and better generalization
 
-Rare disease detection challenge:
-Models performed best on common diseases (Malaria/Pneumonia) but struggled more on low-prevalence classes like Measles and Lassa Fever — highlighting real-world class imbalance issues in healthcare AI.
+Where the models struggled:
+The hardest diseases were Lassa Fever and Typhoid Fever, which were often mistaken for Malaria. Measles was the rarest class in the data, but Logistic Regression still caught 217 of 229 cases, so rarity alone does not explain the misses. Overlapping symptoms are the more likely cause.
+
+| Disease (Logistic Regression, 5,000 test rows) | Cases | Missed | Labelled as Malaria |
+| --- | --- | --- | --- |
+| Lassa Fever | 500 | 131 | 58 |
+| Typhoid Fever | 502 | 264 | 135 |
+| Measles | 229 | 12 | 0 |
+
+**What this prototype taught us**
+
+We collected some real data, but not enough per disease to train on, so we built 25,000 synthetic patients. Our best model was right about 85 times out of 100. That number hides the most important failure: it missed 131 of 500 Lassa fever cases and labelled 58 of them malaria.
+
+There is a biological reason. Even clinicians struggle to tell early Lassa apart from malaria or typhoid ([WHO](https://www.who.int/en/news-room/fact-sheets/detail/lassa-fever)), and a firm answer takes a lab test such as RT-PCR. Our model only saw 18 symptoms, with no lab results, location or exposure to rats. More synthetic data would not fix that.
+
+The stakes are high. By week 28 of 2026, Nigeria had logged 963 confirmed Lassa cases and 229 deaths among them ([NCDC situation report](https://www.ncdc.gov.ng/themes/common/files/sitreps/8456b5cb3922b821cb60366351b530da.pdf)).
+
+Before any patient used this, we would test it on real records, add exposure and location, measure missed Lassa cases instead of overall accuracy, and send uncertain cases for a lab test.
+
+Real data worth exploring next (not used in this project):
+
+1. National Lassa surveillance records, 2018 to 2021, covering 20,027 suspected cases ([study](https://link.springer.com/10.1038/s41598-023-33187-y))
+2. A hospital cohort of 510 confirmed Lassa patients in Owo ([study](https://www.tropicalmedicine.ox.ac.uk/publications/1169011))
+3. Hospital records from Akure and Makurdi, used by another team to separate Lassa from malaria ([study](https://ray.yorksj.ac.uk/id/eprint/12474/))
 
 **Summary**
 
-This project represents a real-world health AI deployment scenario where limited clinical data required the design of a domain-informed synthetic dataset to enable machine learning–based disease classification for underserved Nigerian communities. I engineered symptom-driven data, trained and benchmarked six classifiers, and evaluated them using confusion matrices to identify models suitable for reliable triage support. Logistic Regression (85%) and SVM (84%) delivered the highest accuracy, while Random Forest (82%) was selected as the most robust for deployment due to its stability under noisy, non-organic data.
+This project is an early stage health AI prototype. Limited clinical data required the design of a domain-informed synthetic dataset to enable machine learning–based disease classification for underserved Nigerian communities. I engineered symptom-driven data, trained and benchmarked six classifiers, and evaluated them using confusion matrices to see where each one failed. Logistic Regression (85%) and SVM (84%) delivered the highest accuracy, while Random Forest reached 82%. None of these models is ready for real patients.
 
 
 
